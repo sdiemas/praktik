@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informasi Stok Bahan Ajar – SITTA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ====== RESET & BASE ====== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{background:#f5f5f5;min-height:100vh;color:#111}
+
+    /* ====== NAVBAR (konsisten) ====== */
+    .navbar{background:linear-gradient(135deg,#1a1a1a 0%,#2d2d2d 100%);padding:0;box-shadow:0 2px 8px rgba(0,0,0,.1);position:sticky;top:0;z-index:100}
+    .navbar-container{max-width:1200px;margin:0 auto;display:flex;align-items:center;padding:0 20px;min-height:56px;gap:12px}
+    .navbar-brand{display:flex;align-items:center;gap:12px;padding:10px 0;margin-right:16px}
+    .navbar-title{font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:.5px}
+    .navbar-toggle{display:none;width:42px;height:36px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;margin-left:auto;position:relative;cursor:pointer}
+    .navbar-toggle .bar{position:absolute;left:8px;right:8px;height:2px;background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+    .navbar-toggle .bar:nth-child(1){top:11px}.navbar-toggle .bar:nth-child(2){top:17px}.navbar-toggle .bar:nth-child(3){top:23px}
+    .navbar-toggle.open .bar:nth-child(1){top:17px;transform:rotate(45deg)}.navbar-toggle.open .bar:nth-child(2){opacity:0}.navbar-toggle.open .bar:nth-child(3){top:17px;transform:rotate(-45deg)}
+    .nav-menu{display:flex;list-style:none;gap:4px;flex:1}
+    .nav-item{position:relative}
+    .nav-link{display:block;padding:12px 18px;color:#e0e0e0;text-decoration:none;font-weight:500;font-size:.95rem;border-radius:6px;transition:all .3s ease;position:relative;overflow:hidden}
+    .nav-link::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(212,175,55,.1);transition:left .3s}
+    .nav-link:hover{color:#fff;background:rgba(255,255,255,.05)}.nav-link:hover::before{left:100%}
+    .nav-link.active{background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#1a1a1a;font-weight:600;box-shadow:0 4px 12px rgba(212,175,55,.3)}
+    .nav-link.has-caret{display:flex;align-items:center;gap:10px}
+    .caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #d4af37;transition:transform .2s,border-top-color .2s;margin-left:2px}
+    .nav-link:hover .caret{border-top-color:#fff}.nav-link.active .caret{border-top-color:#1a1a1a}
+    .nav-item.show>.nav-link .caret,.nav-item:hover>.nav-link .caret{transform:rotate(180deg)}
+    .dropdown-menu{position:absolute;top:calc(100% + 8px);left:0;min-width:240px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px 0;display:none;opacity:0;transform:translateY(-10px);transition:all .3s;z-index:100}
+    .nav-item:hover .dropdown-menu,.nav-item.show .dropdown-menu{display:block;opacity:1;transform:translateY(0)}
+    .dropdown-item{display:block;padding:12px 20px;color:#333;text-decoration:none;font-weight:500;font-size:.9rem;transition:all .2s;border-left:3px solid transparent}
+    .dropdown-item:hover{background:#f8f8f8;color:#d4af37;border-left-color:#d4af37;padding-left:24px}
+
+    /* ====== LAYOUT ====== */
+    .container{max-width:1200px;margin:24px auto 60px;padding:0 16px}
+    .content-header{background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);border-left:6px solid #d4af37;margin-bottom:18px}
+    .page-title{font-size:1.6rem;font-weight:700;color:#1a1a1a}
+    .title-accent{color:#d4af37}
+    .tools-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+    @media(max-width:900px){.tools-grid{grid-template-columns:1fr}}
+
+    .table-card,.tool-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:18px;border:1px solid #eef0f4}
+
+    /* ====== TABLE ====== */
+    .table-wrap{width:100%;overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    thead th{background:#f7f8fb;color:#0b2a55;font-weight:700;text-align:left}
+    th,td{padding:10px 12px;border-bottom:1px solid #eef2f7}
+    .cover-img{width:44px;height:58px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;background:#fafafa}
+    .cell-actions{display:flex;gap:8px;align-items:center}
+    .link-action{color:#1d4ed8;text-decoration:none;font-weight:600;font-size:.86rem}
+    .link-action:hover{text-decoration:underline}
+
+    .stats{display:flex;gap:14px;margin-top:10px;color:#334155;font-size:.95rem}
+    .stats b{color:#0b2a55}
+
+    /* ====== FORM ====== */
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+    .form-group label{font-weight:600;color:#0a2342;display:block;margin-bottom:6px;font-size:.92rem}
+    .form-group input{width:100%;padding:11px 12px;border:1px solid #e5e7eb;border-radius:10px;outline:none;background:#fafafa}
+    .form-group input:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15);background:#fff}
+    .btn-primary{padding:12px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#1a1a1a;box-shadow:0 4px 12px rgba(212,175,55,.25);transition:filter .2s}
+    .btn-primary:hover{filter:brightness(.96)}
+    .hint{color:#6b7280;font-size:.9rem}
+
+    /* ====== MOBILE NAV ====== */
+    @media(max-width:992px){
+      .navbar-toggle{display:block}
+      .nav-menu{position:fixed;top:56px;left:0;right:0;background:linear-gradient(135deg,#1a1a1a 0%,#2d2d2d 100%);display:block;max-height:0;overflow:hidden;transition:max-height .3s ease;border-bottom:1px solid rgba(255,255,255,.06)}
+      .nav-menu.open{max-height:70vh}
+      .nav-item{border-top:1px solid rgba(255,255,255,.06)}
+      .nav-link{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+      .dropdown-menu{position:static;transform:none;opacity:1;display:none;background:rgba(255,255,255,.98);box-shadow:none;border-radius:0;padding:4px 0}
+      .nav-item.show .dropdown-menu{display:block}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <span class="navbar-title">SITTA</span>
+      </div>
+
+      <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="primaryMenu">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <ul class="nav-menu" id="primaryMenu">
+        <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="nav-item"><a href="stok.html" class="nav-link active">Informasi Bahan Ajar</a></li>
+        <li class="nav-item"><a href="tracking.html" class="nav-link">Tracking Pengiriman</a></li>
+        <li class="nav-item" id="laporanItem">
+          <a href="#" class="nav-link has-caret" id="laporanToggle">Laporan <span class="caret"></span></a>
+          <div class="dropdown-menu">
+            <a href="#" class="dropdown-item">Monitoring Progress DO</a>
+            <a href="#" class="dropdown-item">Rekap Bahan Ajar</a>
+          </div>
+        </li>
+        <li class="nav-item"><a href="#" class="nav-link">Histori Transaksi</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="container">
+    <div class="content-header">
+      <h1 class="page-title">Informasi Stok <span class="title-accent">Bahan Ajar</span></h1>
+    </div>
+
+    <div class="tools-grid">
+      <!-- TABEL STOK -->
+      <div class="table-card">
+        <div class="table-wrap">
+          <table aria-label="Tabel Stok Bahan Ajar">
+            <thead>
+            <tr>
+              <th>Cover</th>
+              <th>Kode Lokasi</th>
+              <th>Kode Barang</th>
+              <th>Nama Bahan Ajar</th>
+              <th>Jenis</th>
+              <th>Edisi</th>
+              <th>Stok</th>
+              <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody id="stokBody"><tr><td colspan="8">Memuat data…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="stats">
+          <div>Total item: <b id="totalItem">0</b></div>
+          <div>Total stok: <b id="totalStok">0</b></div>
+        </div>
+      </div>
+
+      <!-- FORM TAMBAH BARIS -->
+      <aside class="tool-card">
+        <h3 style="margin-bottom:12px;color:#0b2a55;">Tambah Baris Stok</h3>
+        <form id="formTambah" class="stok-form" autocomplete="off">
+          <div class="form-grid">
+            <div class="form-group"><label for="inLokasi">Kode Lokasi</label><input id="inLokasi" required></div>
+            <div class="form-group"><label for="inKode">Kode Barang</label><input id="inKode" required></div>
+            <div class="form-group"><label for="inNama">Nama Bahan Ajar</label><input id="inNama" required></div>
+            <div class="form-group"><label for="inJenis">Jenis</label><input id="inJenis" required></div>
+            <div class="form-group"><label for="inEdisi">Edisi</label><input id="inEdisi" type="number" min="1" required></div>
+            <div class="form-group"><label for="inStok">Stok</label><input id="inStok" type="number" min="0" required></div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label for="inCoverFile">Cover (Upload dari Device – opsional)</label>
+              <input id="inCoverFile" type="file" accept="image/*">
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+            <button type="submit" class="btn-primary">Tambah Baris</button>
+            <span class="hint">Semua field kecuali Cover wajib diisi.</span>
+          </div>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+<script>
+  /* ===== NAVBAR interaksi (biarkan kalau sudah ada) ===== */
+  const navToggle = document.getElementById('navToggle');
+  const primaryMenu = document.getElementById('primaryMenu');
+  const laporanItem = document.getElementById('laporanItem');
+  const laporanToggle = document.getElementById('laporanToggle');
+
+  navToggle?.addEventListener('click', () => {
+    const opened = primaryMenu.classList.toggle('open');
+    navToggle.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
+  });
+  document.addEventListener('click', (e) => {
+    if (!primaryMenu.contains(e.target) && !navToggle.contains(e.target)) {
+      primaryMenu.classList.remove('open');
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded','false');
+      laporanItem?.classList.remove('show');
+    }
+  });
+  laporanToggle?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const isShow = laporanItem.classList.toggle('show');
+    laporanToggle.setAttribute('aria-expanded', isShow ? 'true' : 'false');
+  });
+
+  /* ====== STOK logic (FIXED) ====== */
+  const EXTRA_KEY = 'dataBahanAjarExtra';   // baris tambahan buatan user
+  const COVER_KEY = 'coverOverrides';       // override cover untuk item existing, keyed by kodeBarang
+
+  const getExtra  = () => { try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '[]'); } catch { return []; } };
+  const setExtra  = (v) => localStorage.setItem(EXTRA_KEY, JSON.stringify(v || []));
+  const getCovers = () => { try { return JSON.parse(localStorage.getItem(COVER_KEY) || '{}'); } catch { return {}; } };
+  const setCovers = (v) => localStorage.setItem(COVER_KEY, JSON.stringify(v || {}));
+
+  // >> FIX #1: override didahulukan, baru fallback ke cover bawaan
+  function mergeData() {
+    const base = Array.isArray(window.dataBahanAjar) ? window.dataBahanAjar : [];
+    const extra = getExtra();
+    const overrides = getCovers();
+
+    const withOverride = (item) => {
+      const kode = item.kodeBarang || '';
+      const override = overrides[kode];               // PRIORITAS
+      return { ...item, cover: override || item.cover || '' };
+    };
+
+    return [...base.map(withOverride), ...extra.map(withOverride)];
+  }
+
+  // helper upload -> dataURL
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function handleRowCoverUpload(kodeBarang) {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = 'image/*';
+    picker.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await toBase64(file);
+      const covers = getCovers();
+      covers[kodeBarang] = dataUrl;
+      setCovers(covers);
+      renderTable(mergeData());
+    };
+    picker.click();
+  }
+
+  // >> FIX #2: render pakai DOM node (bukan innerHTML) + fallback onerror
+  function renderTable(rows) {
+    const tbody = document.getElementById('stokBody');
+    const totalItemEl = document.getElementById('totalItem');
+    const totalStokEl = document.getElementById('totalStok');
+
+    tbody.innerHTML = '';
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280">Tidak ada data.</td></tr>`;
+      totalItemEl.textContent = '0';
+      totalStokEl.textContent = '0';
+      return;
+    }
+
+    let totalStok = 0;
+
+    rows.forEach(item => {
+      const tr = document.createElement('tr');
+
+      // Cover
+      const tdCover = document.createElement('td');
+      if (item.cover) {
+        const img = document.createElement('img');
+        img.className = 'cover-img';
+        img.src = item.cover;
+        img.alt = item.namaBarang || 'Cover';
+        img.onerror = () => { tdCover.textContent = '—'; img.remove(); };
+        tdCover.appendChild(img);
+      } else {
+        tdCover.textContent = '—';
+      }
+
+      // Cells helper
+      const td = (txt) => { const el = document.createElement('td'); el.textContent = txt; return el; };
+
+      // Aksi (Tambah/Ganti cover)
+      const tdAct = document.createElement('td');
+      tdAct.className = 'cell-actions';
+      const act = document.createElement('a');
+      act.href = '#';
+      act.className = 'link-action';
+      act.textContent = item.cover ? 'Ganti Cover' : 'Tambah Cover';
+      act.addEventListener('click', (e) => { e.preventDefault(); handleRowCoverUpload(item.kodeBarang); });
+      tdAct.appendChild(act);
+
+      tr.appendChild(tdCover);
+      tr.appendChild(td(item.kodeLokasi || '—'));
+      tr.appendChild(td(item.kodeBarang || '—'));
+      tr.appendChild(td(item.namaBarang || '—'));
+      tr.appendChild(td(item.jenisBarang || '—'));
+      tr.appendChild(td(String(item.edisi ?? '—')));
+      tr.appendChild(td(String(item.stok ?? 0)));
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+      totalStok += Number(item.stok || 0);
+    });
+
+    totalItemEl.textContent = rows.length;
+    totalStokEl.textContent = String(totalStok);
+  }
+
+  // Form tambah baris (cover opsional dari device)
+  document.getElementById('formTambah')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const kodeLokasi = document.getElementById('inLokasi').value.trim();
+    const kodeBarang = document.getElementById('inKode').value.trim();
+    const namaBarang = document.getElementById('inNama').value.trim();
+    const jenisBarang = document.getElementById('inJenis').value.trim();
+    const edisiVal    = document.getElementById('inEdisi').value.trim();
+    const stokVal     = document.getElementById('inStok').value.trim();
+    const file        = document.getElementById('inCoverFile').files[0];
+
+    if (!kodeLokasi || !kodeBarang || !namaBarang || !jenisBarang || edisiVal === '' || stokVal === '') {
+      alert('Semua field (kecuali Cover) wajib diisi.'); return;
+    }
+    const edisi = parseInt(edisiVal, 10);
+    const stok  = parseInt(stokVal, 10);
+    if (isNaN(edisi) || edisi < 1) { alert('Edisi harus bilangan ≥ 1.'); return; }
+    if (isNaN(stok)  || stok < 0)  { alert('Stok harus bilangan ≥ 0.'); return; }
+
+    let cover = '';
+    if (file) cover = await toBase64(file);
+
+    const extra = getExtra();
+    extra.push({ kodeLokasi, kodeBarang, namaBarang, jenisBarang, edisi: String(edisi), stok, cover });
+    setExtra(extra);
+
+    renderTable(mergeData());
+    e.target.reset();
+    alert('Baris stok baru ditambahkan.');
+  });
+
+  // Initial render
+  renderTable(mergeData());
+</script>

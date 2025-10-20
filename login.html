@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – SITTA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ====== RESET & BASE ====== */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    :root{
+      --gold-1:#d4af37; --gold-2:#f4d03f;
+      --dark-1:#1a1a1a; --dark-2:#2d2d2d;
+      --ring: rgba(212,175,55,.18);
+    }
+    body{
+      min-height:100vh; display:flex; flex-direction:column;
+      background:linear-gradient(135deg,var(--dark-1) 0%, var(--dark-2) 100%);
+    }
+
+    /* ====== NAVBAR (konsisten) ====== */
+    .navbar{background:transparent;padding:10px 0}
+    .navbar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:0 16px}
+    .brand-title{color:#fff;font-weight:700;letter-spacing:.5px}
+    .brand-logo{
+      width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+      color:#1a1a1a;font-weight:800;box-shadow:0 4px 12px rgba(212,175,55,.25)
+    }
+
+    /* ====== LOGIN WRAPPER ====== */
+    .wrap{flex:1;display:grid;place-items:center;padding:24px}
+    .login-card{
+      width:100%; max-width:420px; background:#fff; border-radius:16px; padding:28px 26px;
+      box-shadow:0 16px 40px rgba(0,0,0,.2); border:1px solid #eef0f4;
+      animation:pop .25s ease-out
+    }
+    @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+    .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .card-title{font-size:1.4rem;font-weight:800;color:#111}
+    .muted{color:#6b7280;font-size:.92rem}
+
+    .input-group{margin-top:14px}
+    .input-label{font-weight:600;color:#0a2342;font-size:.92rem;margin-bottom:6px;display:block}
+    .input{
+      width:100%; padding:12px 14px; border:1px solid #e5e7eb; border-radius:10px; outline:none; background:#fafafa;
+      transition:border-color .18s, box-shadow .18s, background .18s
+    }
+    .input:focus{border-color:var(--gold-1); box-shadow:0 0 0 3px var(--ring); background:#fff}
+
+    .btn-primary{
+      width:100%; margin-top:16px; padding:12px 16px; border:none; border-radius:10px; cursor:pointer;
+      font-weight:800; color:#1a1a1a;
+      background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+      box-shadow:0 8px 22px rgba(212,175,55,.28); transition:filter .2s
+    }
+    .btn-primary:hover{ filter:brightness(.96) }
+
+    .aux{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+    .link{background:none;border:none;color:#1d4ed8;font-weight:600;cursor:pointer}
+    .link:hover{text-decoration:underline}
+
+    /* alert */
+    .alert{
+      margin-top:12px; padding:10px 12px; border-radius:10px; font-size:.92rem;
+      background:#fff1f2; color:#b91c1c; border:1px solid #fecdd3; display:none;
+    }
+
+    /* ====== MODAL ====== */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; place-items:center; z-index:50; padding:16px}
+    .modal.show{display:grid}
+    .modal-card{
+      background:#fff; width:100%; max-width:420px; border-radius:16px; padding:20px;
+      box-shadow:0 16px 40px rgba(0,0,0,.25); border:1px solid #eef0f4;
+      animation:pop .2s ease-out
+    }
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .modal-title{font-weight:800;color:#0b2a55}
+    .close{background:none;border:none;font-size:22px;line-height:1;cursor:pointer}
+
+    .row{display:flex;gap:10px}
+    @media(max-width:520px){ .aux{flex-direction:column;align-items:stretch} }
+
+    /* footer */
+    .foot{color:#cbd5e1;text-align:center;padding:18px}
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" aria-label="Top">
+    <div class="navbar-inner">
+    </div>
+  </nav>
+
+  <!-- LOGIN -->
+  <main class="wrap">
+    <section class="login-card" aria-label="Login form">
+      <div class="card-head">
+        <h1 class="card-title">Login</h1>
+      </div>
+    
+
+      <div id="alertBox" class="alert">Email atau password yang Anda masukkan salah.</div>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="input-group">
+          <label for="email" class="input-label">Email</label>
+          <input id="email" type="email" class="input" placeholder="Masukkan Email" required />
+        </div>
+
+        <div class="input-group">
+          <label for="password" class="input-label">Password</label>
+          <input id="password" type="password" class="input" placeholder="Masukkan Password" required />
+        </div>
+
+        <button class="btn-primary" type="submit">Login</button>
+
+        <div class="aux">
+          <button type="button" class="link" id="btnForgot">Lupa password?</button>
+          <button type="button" class="link" id="btnRegister">Belum punya akun?</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  
+
+  <!-- MODAL: Lupa Password -->
+  <div class="modal" id="modalForgot" role="dialog" aria-modal="true" aria-labelledby="titleForgot">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="titleForgot" class="modal-title">Reset Password</h3>
+        <button class="close" data-close>&times;</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px">Masukkan email terdaftar untuk menerima tautan reset.</p>
+      <input id="forgotEmail" type="email" class="input" placeholder="nama@ut.ac.id"/>
+      <div class="row" style="margin-top:12px">
+        <button class="btn-primary" id="sendReset">Kirim</button>
+        <button class="link" data-close>Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Daftar -->
+  <div class="modal" id="modalRegister" role="dialog" aria-modal="true" aria-labelledby="titleRegister">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="titleRegister" class="modal-title">Daftar Akun Baru</h3>
+        <button class="close" data-close>&times;</button>
+      </div>
+      <div class="input-group"><label class="input-label">Nama Lengkap</label><input id="regNama" class="input" /></div>
+      <div class="input-group"><label class="input-label">Email</label><input id="regEmail" type="email" class="input" /></div>
+      <div class="input-group"><label class="input-label">Password</label><input id="regPass" type="password" class="input" /></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn-primary" id="doRegister">Daftar</button>
+        <button class="link" data-close>Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA (dummy) + LOGIC -->
+  <script src="js/data.js"></script>
+  <script>
+    // ===== Modal Helpers
+    const $ = (s, r=document)=> r.querySelector(s);
+    const show = (el)=> el.classList.add('show');
+    const hide = (el)=> el.classList.remove('show');
+
+    const modalForgot = $('#modalForgot');
+    const modalRegister = $('#modalRegister');
+    $('#btnForgot').onclick = ()=> show(modalForgot);
+    $('#btnRegister').onclick = ()=> show(modalRegister);
+    document.body.addEventListener('click', (e)=>{
+      if (e.target.matches('[data-close]') || e.target === modalForgot || e.target === modalRegister){
+        hide(modalForgot); hide(modalRegister);
+      }
+    });
+
+    // ===== Login Validation (pakai dataPengguna dari data.js)
+    const alertBox = $('#alertBox');
+    function findUser(email, password){
+      const list = Array.isArray(window.dataPengguna) ? window.dataPengguna : [];
+      const em = String(email||'').trim().toLowerCase();
+      return list.find(u => String(u.email||'').toLowerCase() === em && String(u.password||'') === String(password||''));
+    }
+
+    $('#loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      alertBox.style.display = 'none';
+
+      const email = $('#email').value;
+      const pass  = $('#password').value;
+
+      const user = findUser(email, pass);
+      if (!user){
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      // Simpan sesi ringan
+      localStorage.setItem('sitta_current_user', JSON.stringify({
+        id:user.id, nama:user.nama, email:user.email, role:user.role, lokasi:user.lokasi
+      }));
+
+      // Redirect ke dashboard
+      window.location.href = 'dashboard.html';
+    });
+
+    // Demo actions
+    $('#sendReset').onclick = ()=>{ alert('Tautan reset telah dikirim jika email terdaftar.'); hide(modalForgot); };
+    $('#doRegister').onclick = ()=>{
+      alert('Pendaftaran dummy: data tidak benar-benar disimpan. Untuk demo, gunakan akun di data.js.');
+      hide(modalRegister);
+    };
+  </script>
+</body>
+</html>
