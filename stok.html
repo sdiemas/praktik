@@ -3,525 +3,87 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Informasi Stok Bahan Ajar – SITTA</title>
+  <title>Informasi Stok Bahan Ajar</title>
+  <link rel="stylesheet" href="css/style.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
-    body{background:#f5f5f5;min-height:100vh;color:#111}
-
-    /* =============== NAVBAR (SELARAS DENGAN DASHBOARD) =============== */
-    .navbar {
-      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-      padding: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,.1);
-      position: sticky; top:0; z-index:100;
-    }
-    .navbar-container {
-      max-width: 1200px; margin: 0 auto;
-      display:flex; align-items:center; padding:0 20px; min-height:56px; gap:12px;
-    }
-
-    /* brand */
-    .navbar-brand { display:flex; align-items:center; gap:12px; padding:10px 0; margin-right:16px; }
-    .navbar-title { font-size:1.1rem; font-weight:700; color:#fff; letter-spacing:.5px; }
-
-    /* hamburger (hidden on desktop) */
-    .navbar-toggle {
-      display:none; width:42px; height:36px;
-      border:1px solid rgba(255,255,255,.18); border-radius:8px; background:transparent;
-      margin-left:auto; position:relative; cursor:pointer;
-    }
-    .navbar-toggle .bar {
-      position:absolute; left:8px; right:8px; height:2px;
-      background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);
-      border-radius:2px; transition:transform .25s, opacity .25s, top .25s;
-    }
-    .navbar-toggle .bar:nth-child(1){ top:11px; }
-    .navbar-toggle .bar:nth-child(2){ top:17px; }
-    .navbar-toggle .bar:nth-child(3){ top:23px; }
-    .navbar-toggle.open .bar:nth-child(1){ top:17px; transform:rotate(45deg); }
-    .navbar-toggle.open .bar:nth-child(2){ opacity:0; }
-    .navbar-toggle.open .bar:nth-child(3){ top:17px; transform:rotate(-45deg); }
-
-    /* menu */
-    .nav-menu { display:flex; list-style:none; gap:4px; flex:1; }
-    .nav-item { position:relative; }
-
-    .nav-link {
-      display:block; padding:12px 18px; color:#e0e0e0; text-decoration:none;
-      font-weight:500; font-size:.95rem; border-radius:6px; transition:all .3s ease;
-      position:relative; overflow:hidden;
-    }
-    /* hanya link yang punya caret dibuat flex */
-    .nav-link.has-caret { display:flex; align-items:center; gap:10px; }
-    .nav-link::before{
-      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
-      background:rgba(212,175,55,.1); transition:left .3s ease;
-    }
-    .nav-link:hover{ color:#fff; background:rgba(255,255,255,.05); }
-    .nav-link:hover::before{ left:100%; }
-
-    .nav-link.active{
-      background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);
-      color:#1a1a1a; font-weight:600; box-shadow:0 4px 12px rgba(212,175,55,.3);
-    }
-
-    /* caret tanda dropdown */
-    .caret {
-      width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent;
-      border-top:6px solid #d4af37; transition:transform .2s ease, border-top-color .2s ease;
-      margin-left:2px;
-    }
-    .nav-link:hover .caret { border-top-color:#fff; }
-    .nav-link.active .caret { border-top-color:#1a1a1a; }
-    /* saat dropdown terbuka, caret rotasi */
-    .nav-item.show > .nav-link .caret,
-    .nav-item:hover > .nav-link .caret { transform: rotate(180deg); }
-
-    /* dropdown (desktop = hover, mobile = click) */
-    .dropdown-menu{
-      position:absolute; top:calc(100% + 8px); left:0; min-width:240px;
-      background:#fff; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.15);
-      padding:8px 0; display:none; opacity:0; transform:translateY(-10px);
-      transition:all .3s ease; z-index:100;
-    }
-    .nav-item:hover .dropdown-menu{ display:block; opacity:1; transform:translateY(0); }
-    .nav-item.show .dropdown-menu{ display:block; opacity:1; transform:translateY(0); }
-
-    .dropdown-item{
-      display:block; padding:12px 20px; color:#333; text-decoration:none; font-weight:500;
-      font-size:.9rem; transition:all .2s ease; border-left:3px solid transparent;
-    }
-    .dropdown-item:hover{ background:#f8f8f8; color:#d4af37; border-left-color:#d4af37; padding-left:24px; }
-
-    /* ===== LAYOUT ===== */
-    .container{max-width:1200px;margin:0 auto;padding:40px 20px}
-    .content-header{background:#fff;padding:40px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);border-left:6px solid #d4af37;margin-bottom:30px;animation:slideInLeft .5s ease}
-    @keyframes slideInLeft{ from{opacity:0; transform:translateX(-30px)} to{opacity:1; transform:translateX(0)} }
-    .page-title{font-size:2rem;font-weight:700;color:#1a1a1a}
-    .title-accent{color:#d4af37}
-    
-    /* Grid responsif dengan flex fallback */
-    .tools-grid{display:flex;flex-direction:column;gap:16px}
-    
-    .table-card,.tool-card{background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:16px;border:1px solid #eef0f4;width:100%}
-
-    /* ===== TABLE ===== */
-    .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;border-collapse:collapse;min-width:700px}
-    thead th{background:#f7f8fb;color:#0b2a55;font-weight:700;text-align:left;white-space:nowrap;font-size:.85rem}
-    th,td{padding:10px 8px;border-bottom:1px solid #eef2f7;vertical-align:middle;font-size:.85rem}
-    
-    .cover-cell{display:flex;align-items:center;gap:8px}
-    .cover-img{
-      width:50px;height:70px;object-fit:contain;border-radius:6px;
-      border:1px solid #e5e7eb;background:
-      linear-gradient(45deg,#fafafa 25%,transparent 25%) 0 0/10px 10px,
-      linear-gradient(-45deg,#fafafa 25%,transparent 25%) 0 0/10px 10px,
-      linear-gradient(45deg,transparent 75%,#fafafa 75%) 0 0/10px 10px,
-      linear-gradient(-45deg,transparent 75%,#fafafa 75%) 0 0/10px 10px;
-      box-shadow:0 2px 6px rgba(0,0,0,.06);
-      transition:transform .15s ease,box-shadow .15s ease;cursor:pointer;
-    }
-    .cover-img:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12);}
-    
-    .cell-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-    .link-action{color:#1d4ed8;text-decoration:none;font-weight:600;font-size:.8rem;white-space:nowrap}
-    .link-action:hover{text-decoration:underline}
-    .stats{display:flex;gap:14px;margin-top:12px;color:#334155;font-size:.88rem;flex-wrap:wrap}
-    .stats b{color:#0b2a55}
-
-    /* ===== FORM ===== */
-    .form-grid{display:grid;grid-template-columns:1fr;gap:12px}
-    .form-group label{font-weight:600;color:#0a2342;display:block;margin-bottom:6px;font-size:.88rem}
-    .form-group input{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;outline:none;background:#fafafa;font-size:.88rem}
-    .form-group input:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15);background:#fff}
-    .btn-primary{padding:12px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);color:#1a1a1a;box-shadow:0 4px 12px rgba(212,175,55,.25);transition:filter .2s;width:100%;font-size:.9rem}
-    .btn-primary:hover{filter:brightness(.96)}
-    .hint{color:#6b7280;font-size:.82rem;display:block;margin-top:8px;text-align:center}
-    .form-actions{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-
-    /* ===== PREVIEW MODAL ===== */
-    .preview-modal{position:fixed;inset:0;display:none;place-items:center;z-index:2000;background:rgba(0,0,0,.75);padding:16px}
-    .preview-modal.show{display:grid;}
-    .preview-box{background:#fff;border-radius:12px;padding:12px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);}
-    .preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 8px 10px;}
-    .preview-title{font-weight:800;color:#0b2a55;font-size:1rem}
-    .preview-close{background:none;border:none;font-size:26px;line-height:1;cursor:pointer;color:#6b7280;transition:color .2s;padding:0 4px}
-    .preview-close:hover{color:#1a1a1a}
-    .preview-img{width:100%;height:calc(90vh - 80px);object-fit:contain;background:#0b1220;border-radius:8px;}
-
-    /* =============== RESPONSIVE =============== */
-    @media (max-width: 992px){
-      .navbar-toggle{ display:block; }
-      .nav-menu{
-        position: fixed; top:56px; left:0; right:0;
-        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-        display:block; max-height:0; overflow:hidden; transition:max-height .3s ease;
-        border-bottom:1px solid rgba(255,255,255,.06);
-      }
-      .nav-menu.open{ max-height:70vh; }
-      .nav-item{ border-top:1px solid rgba(255,255,255,.06); }
-      .nav-link{ padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
-      
-      /* dropdown di mobile: tampil sebagai blok di bawah item */
-      .nav-item .dropdown-menu{
-        position:static; transform:none; opacity:1; display:none;
-        background:rgba(255,255,255,.98); box-shadow:none; border-radius:0; padding:4px 0;
-      }
-      .nav-item.show .dropdown-menu{ display:block; }
-      .dropdown-item{ padding:12px 18px; }
-
-      .container{ padding:24px 16px; }
-      .content-header{ padding:24px; }
-      .page-title{ font-size:1.6rem; }
-    }
-
-    @media (max-width: 420px){
-      .navbar-title{ font-size:1rem; }
-      .nav-link{ font-size:.9rem; }
-    }
-
-    @media(min-width:640px){
-      .form-grid{grid-template-columns:repeat(2,1fr)}
-      .cover-img{width:60px;height:80px}
-      th,td{font-size:.9rem;padding:10px 10px}
-      .stats{font-size:.9rem}
-    }
-
-    @media(min-width:768px){
-      .content-header{padding:40px;margin-bottom:30px}
-      .table-card,.tool-card{padding:18px}
-      table{min-width:800px}
-      .cover-img{width:65px;height:85px}
-    }
-
-    @media(min-width:1024px){
-      .tools-grid{flex-direction:row;align-items:flex-start}
-      .table-card{flex:1;min-width:0}
-      .tool-card{width:360px;flex-shrink:0;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow-y:auto}
-      .btn-primary{width:auto}
-      .hint{text-align:left}
-      .form-actions{flex-direction:row;align-items:center;gap:12px}
-      .cover-img{width:70px;height:92px}
-      th,td{font-size:.92rem;padding:12px}
-    }
-
-    @media(min-width:1280px){
-      .tool-card{width:400px}
-      table{min-width:900px}
-    }
-  </style>
 </head>
-<body>
-  <!-- NAVBAR (SAMA PERSIS DENGAN DASHBOARD) -->
+<body class="sitta" data-page="stok">
+
+  <!-- NAVBAR lengkap -->
   <nav class="navbar">
     <div class="navbar-container">
-      <div class="navbar-brand">
-        <span class="navbar-title">SITTA</span>
-      </div>
+      <div class="navbar-brand"></div>
 
-      <!-- tombol hamburger (muncul di mobile) -->
       <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="primaryMenu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
       </button>
 
       <ul class="nav-menu" id="primaryMenu">
-        <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
-        <li class="nav-item"><a href="stok.html" class="nav-link active">Informasi Bahan Ajar</a></li>
-        <li class="nav-item"><a href="tracking.html" class="nav-link">Tracking Pengiriman</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="stok.html">Informasi Bahan Ajar</a></li>
+        <li class="nav-item"><a class="nav-link" href="tracking.html">Tracking Pengiriman</a></li>
 
-        <!-- ada caret + buka via hover/klik -->
         <li class="nav-item" id="laporanItem">
-          <a href="#" class="nav-link has-caret" id="laporanToggle">
-            Laporan
-            <span class="caret" aria-hidden="true"></span>
-          </a>
-          <div class="dropdown-menu" role="menu" aria-label="Submenu Laporan">
+          <a href="#" class="nav-link has-caret" id="laporanToggle">Laporan<span class="caret"></span></a>
+          <div class="dropdown-menu">
             <a href="#" class="dropdown-item">Monitoring Progress DO</a>
             <a href="#" class="dropdown-item">Rekap Bahan Ajar</a>
           </div>
         </li>
 
         <li class="nav-item"><a href="#" class="nav-link">Histori Transaksi</a></li>
+        <li class="nav-item nav-right"><button id="logoutBtn" class="btn-logout">Logout</button></li>
       </ul>
     </div>
   </nav>
 
-  <!-- CONTENT -->
-  <div class="container">
-    <div class="content-header">
-      <h1 class="page-title">Informasi Stok <span class="title-accent">Bahan Ajar</span></h1>
-    </div>
+  <main class="container">
+    <section class="card">
+      <h2>Tambah Stok Bahan Ajar</h2>
+      <form id="stok-form" autocomplete="off" class="stok-form">
+        <div class="grid-3">
+          <label><span>Kode Lokasi</span><input id="stok-inLokasi" required placeholder=""></label>
+          <label><span>Kode Barang</span><input id="stok-inKode" required placeholder=""></label>
+          <label><span>Nama Barang</span><input id="stok-inNama" required placeholder=""></label>
+        </div>
+        <div class="grid-3">
+          <label><span>Jenis Barang</span><input id="stok-inJenis" required placeholder=""></label>
+          <label><span>Edisi</span><input type="number" id="stok-inEdisi" min="1" required placeholder=""></label>
+          <label><span>Stok</span><input type="number" id="stok-inStok" min="0" required placeholder=""></label>
+        </div>
+        <label><span>Cover (gambar dari device)</span><input type="file" id="stok-inCoverFile" accept="image/*"></label>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Tambah</button>
+          <button class="btn" type="reset">Reset</button>
+        </div>
+      </form>
+    </section>
 
-    <div class="tools-grid">
-      <!-- TABEL STOK -->
-      <div class="table-card">
-        <div class="table-wrap">
-          <table aria-label="Tabel Stok Bahan Ajar">
-            <thead>
-              <tr>
-                <th>Cover</th>
-                <th>Kode Lokasi</th>
-                <th>Kode Barang</th>
-                <th>Nama Bahan Ajar</th>
-                <th>Jenis</th>
-                <th>Edisi</th>
-                <th>Stok</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="stokBody"><tr><td colspan="8">Memuat data…</td></tr></tbody>
-          </table>
-        </div>
-        <div class="stats">
-          <div>Total item: <b id="totalItem">0</b></div>
-          <div>Total stok: <b id="totalStok">0</b></div>
-        </div>
+    <section class="card">
+      <div class="table-head">
+        <h2>Daftar Stok Bahan Ajar</h2>
+        <input id="stok-q" class="filter" placeholder="Cari nama/kode..."/>
       </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Cover</th><th>Kode Lokasi</th><th>Kode Barang</th><th>Nama Barang</th><th>Jenis</th><th>Edisi</th><th>Stok</th></tr>
+          </thead>
+          <tbody id="stok-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
-      <!-- FORM TAMBAH BARIS -->
-      <aside class="tool-card">
-        <h3 style="margin-bottom:14px;color:#0b2a55;font-size:1.05rem">Tambah Baris Stok</h3>
-        <form id="formTambah" class="stok-form" autocomplete="off">
-          <div class="form-grid">
-            <div class="form-group"><label for="inLokasi">Kode Lokasi</label><input id="inLokasi" required></div>
-            <div class="form-group"><label for="inKode">Kode Barang</label><input id="inKode" required></div>
-            <div class="form-group"><label for="inNama">Nama Bahan Ajar</label><input id="inNama" required></div>
-            <div class="form-group"><label for="inJenis">Jenis</label><input id="inJenis" required></div>
-            <div class="form-group"><label for="inEdisi">Edisi</label><input id="inEdisi" type="number" min="1" required></div>
-            <div class="form-group"><label for="inStok">Stok</label><input id="inStok" type="number" min="0" required></div>
-            <div class="form-group" style="grid-column:1/-1">
-              <label for="inCoverFile">Cover (opsional)</label>
-              <input id="inCoverFile" type="file" accept="image/*" style="padding:8px">
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn-primary">Tambah Baris</button>
-            <span class="hint">Semua field kecuali Cover wajib diisi.</span>
-          </div>
-        </form>
-      </aside>
-    </div>
+  <!-- LIGHTBOX PREVIEW cepat -->
+  <div id="lb" class="lightbox">
+    <button class="close" id="lbClose" type="button">&times;</button>
+    <img id="lbImg" alt="Preview Cover"/>
   </div>
 
-  <!-- Lightbox Preview -->
-  <div class="preview-modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-    <div class="preview-box">
-      <div class="preview-head">
-        <div id="previewTitle" class="preview-title">Preview</div>
-        <button class="preview-close" id="previewClose" aria-label="Tutup">&times;</button>
-      </div>
-      <img id="previewImg" class="preview-img" alt="Preview">
-    </div>
-  </div>
+  <div class="toast-container"></div>
 
   <script src="js/data.js"></script>
-  <script>
-    // ====== NAV: toggle menu mobile (KONSISTEN DENGAN DASHBOARD) ======
-    const navToggle = document.getElementById('navToggle');
-    const primaryMenu = document.getElementById('primaryMenu');
-    navToggle.addEventListener('click', () => {
-      const opened = primaryMenu.classList.toggle('open');
-      navToggle.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
-    });
-
-    // Close menu saat klik di luar (mobile + desktop)
-    document.addEventListener('click', (e) => {
-      const laporanItem = document.getElementById('laporanItem');
-      if (!primaryMenu.contains(e.target) && !navToggle.contains(e.target)) {
-        primaryMenu.classList.remove('open');
-        navToggle.classList.remove('open');
-        navToggle.setAttribute('aria-expanded','false');
-        laporanItem.classList.remove('show');
-      }
-    });
-
-    // ====== DROPDOWN: klik untuk buka/tutup (selain hover) ======
-    const laporanItem = document.getElementById('laporanItem');
-    const laporanToggle = document.getElementById('laporanToggle');
-
-    function toggleDropdown(e){
-      e.preventDefault();
-      const isShow = laporanItem.classList.toggle('show');
-      laporanToggle.setAttribute('aria-expanded', isShow ? 'true' : 'false');
-    }
-
-    // aktifkan click di SEMUA viewport
-    laporanToggle.addEventListener('click', toggleDropdown);
-
-    
-
-    const EXTRA_KEY = 'dataBahanAjarExtra';
-    const COVER_KEY = 'coverOverrides';
-
-    const getExtra  = () => { try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '[]'); } catch { return []; } };
-    const setExtra  = (v) => localStorage.setItem(EXTRA_KEY, JSON.stringify(v || []));
-    const getCovers = () => { try { return JSON.parse(localStorage.getItem(COVER_KEY) || '{}'); } catch { return {}; } };
-    const setCovers = (v) => localStorage.setItem(COVER_KEY, JSON.stringify(v || {}));
-
-    function mergeData() {
-      const base = Array.isArray(dataBahanAjar) ? dataBahanAjar : [];
-      const extra = getExtra();
-      const overrides = getCovers();
-      const withOverride = (item) => {
-        const kode = item.kodeBarang || '';
-        const override = overrides[kode];
-        return { ...item, cover: override || item.cover || '' };
-      };
-      return [...base.map(withOverride), ...extra.map(withOverride)];
-    }
-
-    const toBase64 = (file) => new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
-
-    async function handleRowCoverUpload(kodeBarang) {
-      const picker = document.createElement('input');
-      picker.type = 'file';
-      picker.accept = 'image/*';
-      picker.onchange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const dataUrl = await toBase64(file);
-        const covers = getCovers();
-        covers[kodeBarang] = dataUrl;
-        setCovers(covers);
-        renderTable(mergeData());
-      };
-      picker.click();
-    }
-
-    function openPreview(src, title){
-      const modal = document.getElementById('previewModal');
-      const img   = document.getElementById('previewImg');
-      const ttl   = document.getElementById('previewTitle');
-      img.src = src;
-      img.alt = title || 'Cover';
-      ttl.textContent = title || 'Preview Cover';
-      modal.classList.add('show');
-    }
-    (function initPreview(){
-      const modal = document.getElementById('previewModal');
-      const close = document.getElementById('previewClose');
-      close.addEventListener('click', ()=> modal.classList.remove('show'));
-      modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('show'); });
-      window.addEventListener('keydown',(e)=>{ if(e.key==='Escape') modal.classList.remove('show'); });
-    })();
-
-    function putPlaceholder(td){
-      td.textContent = '—';
-      td.title = 'Belum ada cover';
-    }
-
-    function renderTable(rows) {
-      const tbody = document.getElementById('stokBody');
-      const totalItemEl = document.getElementById('totalItem');
-      const totalStokEl = document.getElementById('totalStok');
-
-      tbody.innerHTML = '';
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#6b7280">Tidak ada data.</td></tr>`;
-        totalItemEl.textContent = '0';
-        totalStokEl.textContent = '0';
-        return;
-      }
-
-      let totalStok = 0;
-
-      rows.forEach(item => {
-        const tr = document.createElement('tr');
-
-        const tdCover = document.createElement('td');
-        tdCover.className = 'cover-cell';
-        if (item.cover) {
-          const img = document.createElement('img');
-          img.className = 'cover-img';
-          img.src = item.cover;
-          img.loading = 'lazy';
-          img.alt = item.namaBarang || 'Cover';
-          img.title = 'Klik untuk perbesar';
-          img.onerror = () => putPlaceholder(tdCover);
-          img.addEventListener('click', ()=> openPreview(item.cover, item.namaBarang));
-          tdCover.appendChild(img);
-        } else {
-          putPlaceholder(tdCover);
-        }
-
-        const td = (txt) => { const el = document.createElement('td'); el.textContent = txt; return el; };
-
-        const tdAct = document.createElement('td');
-        tdAct.className = 'cell-actions';
-
-        if (item.cover) {
-          const view = document.createElement('a');
-          view.href = '#';
-          view.className = 'link-action';
-          view.textContent = 'Lihat';
-          view.addEventListener('click', (e)=>{ e.preventDefault(); openPreview(item.cover, item.namaBarang); });
-          tdAct.appendChild(view);
-        }
-
-        const change = document.createElement('a');
-        change.href = '#';
-        change.className = 'link-action';
-        change.textContent = item.cover ? 'Ganti' : 'Tambah';
-        change.addEventListener('click', (e)=>{ e.preventDefault(); handleRowCoverUpload(item.kodeBarang); });
-        tdAct.appendChild(change);
-
-        tr.appendChild(tdCover);
-        tr.appendChild(td(item.kodeLokasi || '—'));
-        tr.appendChild(td(item.kodeBarang || '—'));
-        tr.appendChild(td(item.namaBarang || '—'));
-        tr.appendChild(td(item.jenisBarang || '—'));
-        tr.appendChild(td(String(item.edisi ?? '—')));
-        tr.appendChild(td(String(item.stok ?? 0)));
-        tr.appendChild(tdAct);
-
-        tbody.appendChild(tr);
-        totalStok += Number(item.stok || 0);
-      });
-
-      totalItemEl.textContent = rows.length;
-      totalStokEl.textContent = String(totalStok);
-    }
-
-    document.getElementById('formTambah')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const kodeLokasi = document.getElementById('inLokasi').value.trim();
-      const kodeBarang = document.getElementById('inKode').value.trim();
-      const namaBarang = document.getElementById('inNama').value.trim();
-      const jenisBarang = document.getElementById('inJenis').value.trim();
-      const edisiVal    = document.getElementById('inEdisi').value.trim();
-      const stokVal     = document.getElementById('inStok').value.trim();
-      const file        = document.getElementById('inCoverFile').files[0];
-
-      if (!kodeLokasi || !kodeBarang || !namaBarang || !jenisBarang || edisiVal === '' || stokVal === '') {
-        alert('Semua field (kecuali Cover) wajib diisi.'); return;
-      }
-      const edisi = parseInt(edisiVal, 10);
-      const stok  = parseInt(stokVal, 10);
-      if (isNaN(edisi) || edisi < 1) { alert('Edisi harus bilangan ≥ 1.'); return; }
-      if (isNaN(stok)  || stok < 0)  { alert('Stok harus bilangan ≥ 0.'); return; }
-
-      let cover = '';
-      if (file) cover = await toBase64(file);
-
-      const extra = getExtra();
-      extra.push({ kodeLokasi, kodeBarang, namaBarang, jenisBarang, edisi: String(edisi), stok, cover });
-      setExtra(extra);
-
-      renderTable(mergeData());
-      e.target.reset();
-      alert('Baris stok baru ditambahkan.');
-    });
-
-    renderTable(mergeData());
-  </script>
+  <script src="js/script.js"></script>
 </body>
 </html>

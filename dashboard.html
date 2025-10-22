@@ -1,247 +1,56 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard SITTA</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    /* =============== RESET =============== */
-    * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
-    body { background:#f5f5f5; min-height:100vh; }
-
-    /* =============== NAVBAR =============== */
-    .navbar {
-      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-      padding: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,.1);
-      position: sticky; top:0; z-index:100;
-    }
-    .navbar-container {
-      max-width: 1200px; margin: 0 auto;
-      display:flex; align-items:center; padding:0 20px; min-height:56px; gap:12px;
-    }
-
-    /* brand */
-    .navbar-brand { display:flex; align-items:center; gap:12px; padding:10px 0; margin-right:16px; }
-    .navbar-title { font-size:1.1rem; font-weight:700; color:#fff; letter-spacing:.5px; }
-
-    /* hamburger (hidden on desktop) */
-    .navbar-toggle {
-      display:none; width:42px; height:36px;
-      border:1px solid rgba(255,255,255,.18); border-radius:8px; background:transparent;
-      margin-left:auto; position:relative; cursor:pointer;
-    }
-    .navbar-toggle .bar {
-      position:absolute; left:8px; right:8px; height:2px;
-      background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);
-      border-radius:2px; transition:transform .25s, opacity .25s, top .25s;
-    }
-    .navbar-toggle .bar:nth-child(1){ top:11px; }
-    .navbar-toggle .bar:nth-child(2){ top:17px; }
-    .navbar-toggle .bar:nth-child(3){ top:23px; }
-    .navbar-toggle.open .bar:nth-child(1){ top:17px; transform:rotate(45deg); }
-    .navbar-toggle.open .bar:nth-child(2){ opacity:0; }
-    .navbar-toggle.open .bar:nth-child(3){ top:17px; transform:rotate(-45deg); }
-
-    /* menu */
-    .nav-menu { display:flex; list-style:none; gap:4px; flex:1; }
-    .nav-item { position:relative; }
-
-    .nav-link {
-      display:block; padding:12px 18px; color:#e0e0e0; text-decoration:none;
-      font-weight:500; font-size:.95rem; border-radius:6px; transition:all .3s ease;
-      position:relative; overflow:hidden;
-    }
-    /* hanya link yang punya caret dibuat flex */
-    .nav-link.has-caret { display:flex; align-items:center; gap:10px; }
-    .nav-link::before{
-      content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
-      background:rgba(212,175,55,.1); transition:left .3s ease;
-    }
-    .nav-link:hover{ color:#fff; background:rgba(255,255,255,.05); }
-    .nav-link:hover::before{ left:100%; }
-
-    .nav-link.active{
-      background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%);
-      color:#1a1a1a; font-weight:600; box-shadow:0 4px 12px rgba(212,175,55,.3);
-    }
-
-    /* caret tanda dropdown */
-    .caret {
-      width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent;
-      border-top:6px solid #d4af37; transition:transform .2s ease, border-top-color .2s ease;
-      margin-left:2px;
-    }
-    .nav-link:hover .caret { border-top-color:#fff; }
-    .nav-link.active .caret { border-top-color:#1a1a1a; }
-    /* saat dropdown terbuka, caret rotasi */
-    .nav-item.show > .nav-link .caret,
-    .nav-item:hover > .nav-link .caret { transform: rotate(180deg); }
-
-    /* dropdown (desktop = hover, mobile = click) */
-    .dropdown-menu{
-      position:absolute; top:calc(100% + 8px); left:0; min-width:240px;
-      background:#fff; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.15);
-      padding:8px 0; display:none; opacity:0; transform:translateY(-10px);
-      transition:all .3s ease; z-index:100;
-    }
-    .nav-item:hover .dropdown-menu{ display:block; opacity:1; transform:translateY(0); }
-    .nav-item.show .dropdown-menu{ display:block; opacity:1; transform:translateY(0); }
-
-    .dropdown-item{
-      display:block; padding:12px 20px; color:#333; text-decoration:none; font-weight:500;
-      font-size:.9rem; transition:all .2s ease; border-left:3px solid transparent;
-    }
-    .dropdown-item:hover{ background:#f8f8f8; color:#d4af37; border-left-color:#d4af37; padding-left:24px; }
-
-    /* =============== CONTENT =============== */
-    .container{ max-width:1200px; margin:0 auto; padding:40px 20px; }
-    .content-header{
-      background:#fff; padding:40px; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08);
-      margin-bottom:30px; border-left:6px solid #d4af37; animation:slideInLeft .5s ease;
-    }
-    @keyframes slideInLeft{ from{opacity:0; transform:translateX(-30px)} to{opacity:1; transform:translateX(0)} }
-    .page-title{ font-size:2rem; font-weight:700; color:#1a1a1a; margin-bottom:12px; display:flex; align-items:center; gap:12px; }
-    .title-accent{ color:#d4af37; }
-    .greeting-container{ display:flex; align-items:center; gap:10px; font-size:1.1rem; color:#666; margin-top:8px; animation:fadeIn .8s ease .3s both; }
-    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
-    .greeting-icon{ font-size:1.5rem; animation:wave 2s ease-in-out infinite; transform-origin:70% 70%; display:inline-block; }
-    @keyframes wave{ 0%,100%{transform:rotate(0)} 10%,30%{transform:rotate(14deg)} 20%,40%{transform:rotate(-8deg)} 50%{transform:rotate(0)} }
-    .greeting-text{ font-weight:600; color:#333; }
-    .time-badge{ display:inline-block; padding:4px 12px; background:linear-gradient(135deg,#d4af37 0%,#f4d03f 100%); color:#1a1a1a; border-radius:20px; font-size:.85rem; font-weight:600; margin-left:8px; }
-
-    /* =============== RESPONSIVE =============== */
-    @media (max-width: 992px){
-      .navbar-toggle{ display:block; }
-      .nav-menu{
-        position: fixed; top:56px; left:0; right:0;
-        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-        display:block; max-height:0; overflow:hidden; transition:max-height .3s ease;
-        border-bottom:1px solid rgba(255,255,255,.06);
-      }
-      .nav-menu.open{ max-height:70vh; }
-      .nav-item{ border-top:1px solid rgba(255,255,255,.06); }
-      .nav-link{ padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
-      .container{ padding:24px 16px; }
-      .content-header{ padding:24px; }
-      .page-title{ font-size:1.6rem; }
-
-      /* dropdown di mobile: tampil sebagai blok di bawah item */
-      .nav-item .dropdown-menu{
-        position:static; transform:none; opacity:1; display:none;
-        background:rgba(255,255,255,.98); box-shadow:none; border-radius:0; padding:4px 0;
-      }
-      .nav-item.show .dropdown-menu{ display:block; }
-      .dropdown-item{ padding:12px 18px; }
-    }
-    @media (max-width: 420px){
-      .navbar-title{ font-size:1rem; }
-      .nav-link{ font-size:.9rem; }
-      .greeting-container{ font-size:1rem; }
-    }
-  </style>
 </head>
-<body>
-  <!-- NAVBAR -->
+<body class="sitta" data-page="dashboard">
+
+  <!-- NAVBAR lengkap (tanpa teks brand) -->
   <nav class="navbar">
     <div class="navbar-container">
-      <div class="navbar-brand">
-        <span class="navbar-title">SITTA</span>
-      </div>
+      <div class="navbar-brand"></div>
 
-      <!-- tombol hamburger (muncul di mobile) -->
       <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="primaryMenu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
       </button>
 
       <ul class="nav-menu" id="primaryMenu">
-        <li class="nav-item"><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
-        <li class="nav-item"><a href="stok.html" class="nav-link">Informasi Bahan Ajar</a></li>
-        <li class="nav-item"><a href="tracking.html" class="nav-link">Tracking Pengiriman</a></li>
+        <li class="nav-item"><a class="nav-link active" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="stok.html">Informasi Bahan Ajar</a></li>
+        <li class="nav-item"><a class="nav-link" href="tracking.html">Tracking Pengiriman</a></li>
 
-        <!-- ada caret + buka via hover/klik -->
         <li class="nav-item" id="laporanItem">
-          <a href="#" class="nav-link has-caret" id="laporanToggle">
-            Laporan
-            <span class="caret" aria-hidden="true"></span>
-          </a>
-          <div class="dropdown-menu" role="menu" aria-label="Submenu Laporan">
+          <a href="#" class="nav-link has-caret" id="laporanToggle">Laporan<span class="caret"></span></a>
+          <div class="dropdown-menu">
             <a href="#" class="dropdown-item">Monitoring Progress DO</a>
             <a href="#" class="dropdown-item">Rekap Bahan Ajar</a>
           </div>
         </li>
 
         <li class="nav-item"><a href="#" class="nav-link">Histori Transaksi</a></li>
+        <li class="nav-item nav-right"><button id="logoutBtn" class="btn-logout">Logout</button></li>
       </ul>
     </div>
   </nav>
 
   <!-- CONTENT -->
   <div class="container">
-    <div class="content-header">
+    <section class="content-header">
       <h1 class="page-title">Dashboard Aplikasi <span class="title-accent">SITTA</span></h1>
       <div class="greeting-container">
-        <span class="greeting-icon" id="greetingIcon">👋</span>
-        <span class="greeting-text" id="greetingText">Selamat Pagi</span>
-        <span class="time-badge" id="timeBadge"></span>
+        <span id="greetingText" class="greeting-text">Selamat Pagi</span>
+        <span id="timeBadge" class="time-badge"></span>
       </div>
-    </div>
+    </section>
   </div>
 
-  <script>
-    // Greeting berdasarkan waktu lokal
-    function updateGreeting(){
-      const now = new Date(); const h = now.getHours();
-      const greetingText = document.getElementById('greetingText');
-      const greetingIcon = document.getElementById('greetingIcon');
-      const timeBadge = document.getElementById('timeBadge');
+  <div class="toast-container"></div>
 
-      let greet='Selamat Malam', icon='🌙';
-      if (h >= 5 && h < 11) { greet='Selamat Pagi'; icon='🌅'; }
-      else if (h >= 11 && h < 15) { greet='Selamat Siang'; icon='☀️'; }
-      else if (h >= 15 && h < 18) { greet='Selamat Sore'; icon='🌤️'; }
-
-      greetingText.textContent = greet;
-      greetingIcon.textContent = icon;
-      timeBadge.textContent = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
-    }
-    updateGreeting();
-
-    // ====== NAV: toggle menu mobile ======
-    const navToggle = document.getElementById('navToggle');
-    const primaryMenu = document.getElementById('primaryMenu');
-    navToggle.addEventListener('click', () => {
-      const opened = primaryMenu.classList.toggle('open');
-      navToggle.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
-    });
-
-    // Close menu saat klik di luar (mobile + desktop)
-    document.addEventListener('click', (e) => {
-      const laporanItem = document.getElementById('laporanItem');
-      if (!primaryMenu.contains(e.target) && !navToggle.contains(e.target)) {
-        primaryMenu.classList.remove('open');
-        navToggle.classList.remove('open');
-        navToggle.setAttribute('aria-expanded','false');
-        laporanItem.classList.remove('show');
-      }
-    });
-
-    // ====== DROPDOWN: klik untuk buka/tutup (selain hover) ======
-    const laporanItem = document.getElementById('laporanItem');
-    const laporanToggle = document.getElementById('laporanToggle');
-
-    function toggleDropdown(e){
-      // cegah navigasi #
-      e.preventDefault();
-      const isShow = laporanItem.classList.toggle('show');
-      // ARIA state
-      laporanToggle.setAttribute('aria-expanded', isShow ? 'true' : 'false');
-    }
-
-    // aktifkan click di SEMUA viewport
-    laporanToggle.addEventListener('click', toggleDropdown);
-  </script>
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
 </body>
 </html>

@@ -51,7 +51,7 @@ var dataBahanAjar = [
     jenisBarang: "BMP",
     edisi: "2",
     stok: 548,
-    cover: "img/pengantar_komunikasi.jpg"
+    cover: "img/pengantar_komunikasi.jpeg"
   },
   {
     kodeLokasi: "0JKT01",
@@ -60,7 +60,7 @@ var dataBahanAjar = [
     jenisBarang: "BMP",
     edisi: "3",
     stok: 392,
-    cover: "img/manajemen_keuangan.jpg"
+    cover: "img/manajemen_keuangan.jpeg"
   },
   {
     kodeLokasi: "0SBY02",
@@ -69,7 +69,7 @@ var dataBahanAjar = [
     jenisBarang: "BMP",
     edisi: "1",
     stok: 278,
-    cover: "img/kepemimpinan.jpg"
+    cover: "img/kepemimpinan.jpeg"
   },
   {
     kodeLokasi: "0MLG01",
@@ -78,7 +78,7 @@ var dataBahanAjar = [
     jenisBarang: "BMP",
     edisi: "2",
     stok: 165,
-    cover: "img/mikrobiologi.jpg"
+    cover: "img/mikrobiologi.jpeg"
   },
   {
     kodeLokasi: "0UPBJJBDG",
@@ -87,7 +87,7 @@ var dataBahanAjar = [
     jenisBarang: "BMP",
     edisi: "4",
     stok: 204,
-    cover: "img/paud_perkembangan.jpg"
+    cover: "img/paud_perkembangan.jpeg"
   }
 ];
 
