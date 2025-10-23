@@ -1,332 +1,458 @@
-// ============ Utilities ============
-const $ = (s, c=document) => c.querySelector(s);
-const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+/* ========== HELPER FUNCTIONS ========== */
+const $ = (selector, context = document) => context.querySelector(selector);
+const $$ = (selector, context = document) => context.querySelectorAll(selector);
+const on = (element, event, handler) => element && element.addEventListener(event, handler);
 
-// Toast only (tanpa alert OK)
-function notify(msg, type = "info"){
-  let box = document.querySelector(".toast-container");
-  if(!box){
-    box = document.createElement("div");
-    box.className = "toast-container";
-    document.body.appendChild(box);
-  }
-  const t = document.createElement("div");
-  t.className = `toast ${type}`;
-  t.textContent = msg;
-  box.appendChild(t);
-  setTimeout(()=> t.remove(), 3800);
-}
-
-// ============ User store (merge default + local) ============
-const DEFAULT_USERS = Array.isArray(window.dataPengguna) ? window.dataPengguna : [];
-const LS_KEY_USERS = "users";
-
-function getLocalUsers(){
-  try { return JSON.parse(localStorage.getItem(LS_KEY_USERS) || "[]"); }
-  catch { return []; }
-}
-function saveLocalUsers(arr){
-  localStorage.setItem(LS_KEY_USERS, JSON.stringify(arr || []));
-}
-function getAllUsers(){
-  // gabung default + lokal (tanpa duplikat email)
-  const map = new Map();
-  DEFAULT_USERS.forEach(u => map.set(u.email.toLowerCase(), u));
-  getLocalUsers().forEach(u => map.set(u.email.toLowerCase(), u));
-  return Array.from(map.values());
-}
-
-// ============ Proteksi Login (redirect halus) ============
+/* ========== PROTEKSI LOGIN ========== */
 (() => {
-  const page = document.body.dataset.page;
-  const userData = localStorage.getItem("currentUser");
-  const protectedPages = ["dashboard","tracking","stok"];
-
-  if (protectedPages.includes(page) && !userData) {
+  const currentPage = document.body.dataset.page;
+  const protectedPages = ["dashboard", "tracking", "stok"];
+  
+  if (protectedPages.includes(currentPage) && !localStorage.getItem("currentUser")) {
     sessionStorage.setItem("needLogin", "true");
     window.location.replace("index.html");
   }
-
-  if (page === "login" && sessionStorage.getItem("needLogin") === "true") {
-    notify("Silakan login terlebih dahulu!", "error");
-    sessionStorage.removeItem("needLogin");
-  }
 })();
 
-// ============ LOGIN & REGISTER ============
-if (document.body.dataset.page === "login") {
-  // ---- LOGIN ----
-  const form = $("#loginForm");
-  on(form, "submit", (e)=>{
-    e.preventDefault();
-    const email = $("#email").value.trim().toLowerCase();
-    const pass  = $("#password").value.trim();
-    const user = getAllUsers().find(u => u.email.toLowerCase() === email && u.password === pass);
-    if (!user) return notify("Email/password yang anda masukkan salah", "error");
-    localStorage.setItem("currentUser", JSON.stringify(user));
-    notify(`Selamat datang, ${user.nama}!`, "success");
-    setTimeout(()=> window.location.href = "dashboard.html", 500);
-  });
-
-  // ---- MODAL open/close ----
-  document.querySelectorAll("[data-open]").forEach(b=> on(b,"click",()=> $("#"+b.dataset.open).showModal()));
-  document.querySelectorAll("[data-close]").forEach(b=> on(b,"click",()=> $("#"+b.dataset.close).close()));
-
-  on($("#sendReset"),"click",()=>{ 
-    const e = $("#resetEmail").value.trim(); 
-    if(!e) return notify("Masukkan email Anda.", "error");
-    notify("Tautan reset dikirim (simulasi).", "info"); 
-    $("#forgotModal").close();
-  });
-
-  // ---- REGISTER (nyata, simpan ke localStorage) ----
-  const regBtn = $("#submitRegister");
-  on(regBtn,"click",()=>{
-    const name = $("#regName").value.trim();
-    const email = $("#regEmail").value.trim().toLowerCase();
-    const pass1 = $("#regPass").value;
-    const pass2 = $("#regPass2").value;
-
-    // validasi sederhana
-    if(!name || !email || !pass1 || !pass2) return notify("Lengkapi semua field pendaftaran.", "error");
-    if(!/^\S+@\S+\.\S+$/.test(email)) return notify("Format email tidak valid.", "error");
-    if(pass1.length < 6) return notify("Password minimal 6 karakter.", "error");
-    if(pass1 !== pass2) return notify("Konfirmasi password tidak sama.", "error");
-
-    const exists = getAllUsers().some(u => u.email.toLowerCase() === email);
-    if(exists) return notify("Email sudah terdaftar.", "error");
-
-    const local = getLocalUsers();
-    const newUser = {
-      id: Date.now(),
-      nama: name,
-      email,
-      password: pass1,
-      role: "UPBJJ-UT",
-      lokasi: "Pusat"
-    };
-    local.push(newUser);
-    saveLocalUsers(local);
-
-    // opsional: auto-login setelah daftar
-    localStorage.setItem("currentUser", JSON.stringify(newUser));
-
-    $("#registerModal").close();
-    notify("Pendaftaran berhasil. Anda sudah login.", "success");
-    setTimeout(()=> window.location.href="dashboard.html", 600);
-  });
-}
-
-// ============ NAVBAR (semua halaman) ============
+/* ========== NAVBAR FUNCTIONALITY ========== */
 (() => {
-  const navToggle = $("#navToggle");
-  const primaryMenu = $("#primaryMenu");
+  const toggleBtn = $("#navToggle");
+  const menu = $("#primaryMenu");
   const laporanItem = $("#laporanItem");
   const laporanToggle = $("#laporanToggle");
-
-  if (navToggle && primaryMenu) {
-    navToggle.addEventListener("click", () => {
-      const opened = primaryMenu.classList.toggle("open");
-      navToggle.classList.toggle("open");
-      navToggle.setAttribute("aria-expanded", opened ? "true" : "false");
-    });
-  }
-
-  if (laporanToggle && laporanItem) {
-    laporanToggle.addEventListener("click", (e) => {
-      e.preventDefault();
-      const show = laporanItem.classList.toggle("show");
-      laporanToggle.setAttribute("aria-expanded", show ? "true" : "false");
-    });
-  }
-
+  
+  on(toggleBtn, "click", () => {
+    const isOpen = menu.classList.toggle("open");
+    toggleBtn.classList.toggle("open");
+    toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+  
+  on(laporanToggle, "click", (e) => {
+    e.preventDefault();
+    laporanItem.classList.toggle("show");
+  });
+  
   document.addEventListener("click", (e) => {
-    if (!primaryMenu || !navToggle) return;
-    if (!primaryMenu.contains(e.target) && !navToggle.contains(e.target)) {
-      primaryMenu.classList.remove("open");
-      navToggle.classList.remove("open");
-      navToggle.setAttribute("aria-expanded","false");
-      if (laporanItem) laporanItem.classList.remove("show");
+    if (menu && toggleBtn && !menu.contains(e.target) && !toggleBtn.contains(e.target)) {
+      menu.classList.remove("open");
+      toggleBtn.classList.remove("open");
+      toggleBtn.setAttribute("aria-expanded", "false");
+    }
+    
+    if (laporanItem && !laporanItem.contains(e.target)) {
+      laporanItem.classList.remove("show");
     }
   });
-
+  
   const logoutBtn = $("#logoutBtn");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", () => {
-      localStorage.removeItem("currentUser");
-      notify("Anda telah logout.", "info");
-      setTimeout(()=> window.location.href="index.html", 500);
-    });
-  }
-
-  // Tandai menu aktif otomatis berdasarkan path
-  const path = location.pathname.split("/").pop() || "index.html";
-  const links = document.querySelectorAll(".nav-link[href]");
-  links.forEach(a => {
-    const href = a.getAttribute("href");
-    if (href && path === href) a.classList.add("active");
+  on(logoutBtn, "click", () => {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+  });
+  
+  const currentPath = location.pathname.split("/").pop() || "index.html";
+  $$(".nav-link[href]").forEach(link => {
+    if (link.getAttribute("href") === currentPath) {
+      link.classList.add("active");
+    }
   });
 })();
 
-// ============ DASHBOARD ============
-if (document.body.dataset.page === "dashboard") {
-  const user = JSON.parse(localStorage.getItem("currentUser") || "null");
-  const greetingText = $("#greetingText");
-  const timeBadge = $("#timeBadge");
-
-  const setGreeting = () => {
-    const now = new Date(); const h = now.getHours();
-    let greet = "Selamat Malam";
-    if (h >= 5 && h < 11) greet = "Selamat Pagi";
-    else if (h >= 11 && h < 15) greet = "Selamat Siang";
-    else if (h >= 15 && h < 18) greet = "Selamat Sore";
-    greetingText.textContent = user ? `${greet}, ${user.nama}` : greet; // tanpa emoji
-    timeBadge.textContent = now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
-  };
-  setGreeting();
+/* ========== LOGIN PAGE ========== */
+if (document.body.dataset.page === "login") {
+  const noticePanel = $("#loginNotice");
+  
+  if (sessionStorage.getItem("needLogin") === "true") {
+    noticePanel.textContent = "Anda harus login terlebih dahulu.";
+    noticePanel.classList.remove("hidden");
+    sessionStorage.removeItem("needLogin");
+  }
+  
+  $$("[data-open]").forEach(btn => {
+    on(btn, "click", () => {
+      const modalId = btn.dataset.open;
+      const modal = $("#" + modalId);
+      if (modal) modal.showModal();
+    });
+  });
+  
+  $$("[data-close]").forEach(btn => {
+    on(btn, "click", () => {
+      const modalId = btn.dataset.close;
+      const modal = $("#" + modalId);
+      if (modal) modal.close();
+    });
+  });
+  
+  const loginForm = $("#loginForm");
+  const loginMsg = $("#loginMsg");
+  
+  on(loginForm, "submit", (e) => {
+    e.preventDefault();
+    loginMsg.classList.add("hidden");
+    
+    const email = $("#email").value.trim().toLowerCase();
+    const password = $("#password").value.trim();
+    
+    const users = (Array.isArray(window.dataPengguna) ? window.dataPengguna : [])
+      .concat(JSON.parse(localStorage.getItem("users") || "[]"));
+    
+    const user = users.find(u => 
+      u.email.toLowerCase() === email && u.password === password
+    );
+    
+    if (!user) {
+      loginMsg.textContent = "Email atau password salah.";
+      loginMsg.classList.remove("hidden");
+      return;
+    }
+    
+    localStorage.setItem("currentUser", JSON.stringify(user));
+    window.location.href = "dashboard.html";
+  });
 }
 
-// ============ TRACKING ============
+/* ========== DASHBOARD PAGE ========== */
+if (document.body.dataset.page === "dashboard") {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  const greetingText = $("#greetingText");
+  
+  const updateGreeting = () => {
+    const hour = new Date().getHours();
+    let greeting = "Selamat Malam";
+    
+    if (hour >= 5 && hour < 11) {
+      greeting = "Selamat Pagi";
+    } else if (hour >= 11 && hour < 15) {
+      greeting = "Selamat Siang";
+    } else if (hour >= 15 && hour < 18) {
+      greeting = "Selamat Sore";
+    }
+    
+    greetingText.textContent = currentUser 
+      ? `${greeting}, ${currentUser.nama}` 
+      : greeting;
+  };
+  
+  updateGreeting();
+}
+
+/* ========== TRACKING PAGE ========== */
 if (document.body.dataset.page === "tracking") {
   const input = $("#doInput");
-  const btn   = $("#doSearch");
-  const card  = $("#doResult");
-  card.style.display = "none"; // sembunyikan dari awal
-
-  const el = {
-    nomor: $("#resNomor"), nama: $("#resNama"), status: $("#resStatus"), bar: $("#resBar"),
-    ekspedisi: $("#resEkspedisi"), tanggal: $("#resTanggal"), paket: $("#resPaket"),
-    total: $("#resTotal"), timeline: $("#resTimeline")
+  const searchBtn = $("#doSearch");
+  const resultCard = $("#doResult");
+  const messagePanel = $("#doMsg");
+  
+  const elements = {
+    nomor: $("#resNomor"),
+    nama: $("#resNama"),
+    status: $("#resStatus"),
+    bar: $("#resBar"),
+    ekspedisi: $("#resEkspedisi"),
+    tanggal: $("#resTanggal"),
+    paket: $("#resPaket"),
+    total: $("#resTotal"),
+    timeline: $("#resTimeline")
   };
-
-  const statusToMeta = (status)=>{
-    const s=(status||"").toLowerCase();
-    if (s.includes("selesai")) return {cls:"done",pct:100,label:"Selesai"};
-    if (s.includes("dalam"))   return {cls:"inroute",pct:60,label:"Dalam Perjalanan"};
-    if (s.includes("dikirim")) return {cls:"shipped",pct:40,label:"Dikirim"};
-    if (s.includes("proses"))  return {cls:"pending",pct:25,label:"Proses"};
-    if (s.includes("gagal"))   return {cls:"failed",pct:100,label:"Gagal"};
-    return {cls:"pending",pct:10,label:status||"Tidak diketahui"};
+  
+  const getStatusMeta = (status) => {
+    const statusLower = (status || "").toLowerCase();
+    
+    if (statusLower.includes("selesai")) {
+      return { percent: 100, label: "Selesai" };
+    }
+    if (statusLower.includes("dalam")) {
+      return { percent: 70, label: "Dalam Perjalanan" };
+    }
+    if (statusLower.includes("dikirim")) {
+      return { percent: 40, label: "Dikirim" };
+    }
+    if (statusLower.includes("proses")) {
+      return { percent: 25, label: "Proses" };
+    }
+    if (statusLower.includes("gagal")) {
+      return { percent: 100, label: "Gagal" };
+    }
+    
+    return { percent: 10, label: status || "Tidak diketahui" };
   };
-  const fmt = (iso)=>!iso?"-":new Date(iso).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
-
-  function render(item){
-    card.style.display = "block";
-    el.nomor.textContent = `Nomor DO: ${item.nomorDO}`;
-    el.nama.textContent  = item.nama;
-    const m = statusToMeta(item.status);
-    el.status.className = "badge " + m.cls; el.status.textContent = m.label;
-    el.bar.style.width = m.pct + "%";
-    el.ekspedisi.textContent = item.ekspedisi || "-";
-    el.tanggal.textContent   = fmt(item.tanggalKirim);
-    el.paket.textContent     = item.paket || "-";
-    el.total.textContent     = item.total || "-";
-
-    el.timeline.innerHTML = "";
-    (item.perjalanan||[]).forEach(p=>{
-      const li=document.createElement("li");
-      li.innerHTML=`<span class="time">${p.waktu}</span><span class="ket">${p.keterangan}</span>`;
-      el.timeline.appendChild(li);
+  
+  const formatDate = (isoDate) => {
+    if (!isoDate) return "-";
+    return new Date(isoDate).toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
     });
-  }
-
-  function lookup(){
-    const key = (input.value||"").trim();
-    if(!key){
-      notify("Masukkan nomor DO terlebih dahulu.", "error");
-      card.style.display = "none";
+  };
+  
+  const clearResult = () => {
+    resultCard.style.display = "none";
+    elements.timeline.innerHTML = "";
+    elements.bar.style.width = "0%";
+  };
+  
+  const renderResult = (data) => {
+    messagePanel.classList.add("hidden");
+    resultCard.style.display = "block";
+    
+    elements.nomor.textContent = `Nomor DO: ${data.nomorDO}`;
+    elements.nama.textContent = data.nama;
+    
+    const statusMeta = getStatusMeta(data.status);
+    elements.status.textContent = statusMeta.label;
+    elements.bar.style.width = statusMeta.percent + "%";
+    
+    elements.ekspedisi.textContent = data.ekspedisi || "-";
+    elements.tanggal.textContent = formatDate(data.tanggalKirim);
+    elements.paket.textContent = data.paket || "-";
+    elements.total.textContent = data.total || "-";
+    
+    elements.timeline.innerHTML = "";
+    (data.perjalanan || []).forEach(item => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span class="time">${item.waktu}</span>
+        <span class="ket">${item.keterangan}</span>
+      `;
+      elements.timeline.appendChild(li);
+    });
+  };
+  
+  const searchTracking = () => {
+    const searchKey = (input.value || "").trim();
+    
+    if (!searchKey) {
+      clearResult();
+      messagePanel.textContent = "Masukkan nomor DO terlebih dahulu.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
       return;
     }
-    const item = (window.dataTracking||{})[key];
-    if(!item){
-      notify("Nomor DO tidak ditemukan.", "error");
-      card.style.display = "none";
+    
+    const trackingData = (window.dataTracking || {})[searchKey];
+    
+    if (!trackingData) {
+      clearResult();
+      messagePanel.textContent = "Data tidak ditemukan.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
       return;
     }
-    render(item);
-    notify("Data DO ditemukan.", "success");
-  }
-
-  on(btn,"click",lookup);
-  on(input,"keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); lookup(); }});
-  if (input) input.value="";
+    
+    renderResult(trackingData);
+  };
+  
+  on(searchBtn, "click", searchTracking);
+  
+  on(input, "keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      searchTracking();
+    }
+  });
+  
+  clearResult();
 }
 
-// ============ STOK ============
+/* ========== STOK PAGE ========== */
 if (document.body.dataset.page === "stok") {
   const tbody = $("#stok-body");
-  const form  = $("#stok-form");
-  const q     = $("#stok-q");
-  const fileInput = $("#stok-inCoverFile");
-
-  let stokData = Array.isArray(window.dataBahanAjar) ? [...window.dataBahanAjar] : [];
-
-  function rowHTML(row){
-    const img = row.cover ? `<img class="stok-thumb" src="${row.cover}" alt="${row.namaBarang||''}">` : "";
-    return `<td>${img}</td><td>${row.kodeLokasi}</td><td>${row.kodeBarang}</td><td>${row.namaBarang}</td><td>${row.jenisBarang}</td><td>${row.edisi}</td><td>${row.stok}</td>`;
-  }
-  function render(list = stokData){
-    tbody.innerHTML=""; list.forEach(r=>{ const tr=document.createElement("tr"); tr.innerHTML=rowHTML(r); tbody.appendChild(tr); });
-  }
-  render();
-
-  on(q,"input",()=>{
-    const t=q.value.trim().toLowerCase();
-    const f=stokData.filter(x =>
-      x.namaBarang.toLowerCase().includes(t) ||
-      x.kodeBarang.toLowerCase().includes(t) ||
-      x.kodeLokasi.toLowerCase().includes(t) ||
-      x.jenisBarang.toLowerCase().includes(t)
-    );
-    render(f);
-  });
-
-  on(form,"submit",(e)=>{
-    e.preventDefault();
-    const kodeLokasi=$("#stok-inLokasi").value.trim();
-    const kodeBarang=$("#stok-inKode").value.trim();
-    const namaBarang=$("#stok-inNama").value.trim();
-    const jenisBarang=$("#stok-inJenis").value.trim();
-    const edisiStr=$("#stok-inEdisi").value.trim();
-    const stokStr=$("#stok-inStok").value.trim();
-    const file=fileInput.files[0]||null;
-
-    const edisi=Number(edisiStr), stok=Number(stokStr);
-    if(!kodeLokasi||!kodeBarang||!namaBarang||!jenisBarang||!edisiStr||!stokStr) return notify("Lengkapi semua field wajib.", "error");
-    if(!Number.isFinite(edisi)||edisi<1) return notify("Edisi harus angka valid ≥ 1.", "error");
-    if(!Number.isFinite(stok)||stok<0)   return notify("Stok harus angka valid ≥ 0.", "error");
-    if(stokData.some(x=>x.kodeBarang.toLowerCase()===kodeBarang.toLowerCase())) return notify("Kode barang sudah ada.", "error");
-
-    let cover=""; 
-    if(file){ cover=URL.createObjectURL(file); }
-    const baru={kodeLokasi,kodeBarang,namaBarang,jenisBarang,edisi:String(edisi),stok,cover};
-    stokData.push(baru); 
-    if(Array.isArray(window.dataBahanAjar)) window.dataBahanAjar.push(baru);
-
-    if(q.value.trim()) q.dispatchEvent(new Event("input")); else render();
-    form.reset(); 
-    notify("Baris stok berhasil ditambahkan.", "success");
-  });
-
-  // LIGHTBOX PREVIEW cepat (no delay)
-  const lb=$("#lb"), lbImg=$("#lbImg"), lbClose=$("#lbClose");
-
-  on(tbody,"click",(e)=>{
-    const t=e.target.closest("img.stok-thumb");
-    if(!t) return;
-    lbImg.src = t.src;
-    lb.classList.add("open"); // tampil instan
-  });
-
-  on(lbClose,"click",()=>{
-    lb.classList.remove("open");
-    if (lbImg.src.startsWith("blob:")) {
-      try { URL.revokeObjectURL(lbImg.src); } catch(_) {}
+  const form = $("#stok-form");
+  const searchInput = $("#stok-q");
+  const messagePanel = $("#stokMsg");
+  const coverFileInput = $("#stok-inCoverFile");
+  
+  let stokData = Array.isArray(window.dataBahanAjar) 
+    ? [...window.dataBahanAjar] 
+    : [];
+  
+  const createTableRow = (item) => {
+    return `
+      <td>
+        ${item.cover 
+          ? `<img class="stok-thumb" src="${item.cover}" alt="${item.namaBarang || ''}" onclick="openLightbox('${item.cover}')">` 
+          : ''}
+      </td>
+      <td>${item.kodeLokasi}</td>
+      <td>${item.kodeBarang}</td>
+      <td>${item.namaBarang}</td>
+      <td>${item.jenisBarang}</td>
+      <td>${item.edisi}</td>
+      <td>${item.stok}</td>
+    `;
+  };
+  
+  const renderTable = (dataList) => {
+    tbody.innerHTML = "";
+    
+    // JIKA DATA KOSONG - TAMPILKAN NOTIFIKASI
+    if (!dataList || dataList.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #f9fafb 0%, #eff6ff 100%);">
+            <div style="font-size: 48px; margin-bottom: 16px;">📦</div>
+            <div style="font-size: 18px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+              Stok Tidak Ditemukan
+            </div>
+            <div style="font-size: 14px; color: #6b7280;">
+              Tidak ada data yang sesuai dengan pencarian Anda
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
     }
-    lbImg.src = "";
+    
+    // RENDER DATA NORMAL
+    dataList.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = createTableRow(item);
+      tbody.appendChild(tr);
+    });
+  };
+  
+  renderTable(stokData);
+  
+  on(searchInput, "input", () => {
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    
+    if (searchTerm === "") {
+      renderTable(stokData);
+      return;
+    }
+    
+    const filteredData = stokData.filter(item => {
+      return item.namaBarang.toLowerCase().includes(searchTerm) ||
+             item.kodeBarang.toLowerCase().includes(searchTerm) ||
+             item.kodeLokasi.toLowerCase().includes(searchTerm) ||
+             item.jenisBarang.toLowerCase().includes(searchTerm);
+    });
+    
+    renderTable(filteredData);
   });
-
-  on(lb,"click",(e)=>{
-    if (e.target === lb) lbClose.click(); // klik backdrop → tutup
+  
+  on(form, "submit", (e) => {
+    e.preventDefault();
+    messagePanel.classList.add("hidden");
+    
+    const getValue = (id) => $(id).value.trim();
+    
+    const kodeLokasi = getValue("#stok-inLokasi");
+    const kodeBarang = getValue("#stok-inKode");
+    const namaBarang = getValue("#stok-inNama");
+    const jenisBarang = getValue("#stok-inJenis");
+    const edisiStr = getValue("#stok-inEdisi");
+    const stokStr = getValue("#stok-inStok");
+    
+    const edisi = Number(edisiStr);
+    const stok = Number(stokStr);
+    
+    if (!kodeLokasi || !kodeBarang || !namaBarang || !jenisBarang || !edisiStr || !stokStr) {
+      messagePanel.textContent = "Lengkapi semua field.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
+      return;
+    }
+    
+    if (!Number.isFinite(edisi) || edisi < 1) {
+      messagePanel.textContent = "Edisi harus angka valid ≥ 1.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
+      return;
+    }
+    
+    if (!Number.isFinite(stok) || stok < 0) {
+      messagePanel.textContent = "Stok harus angka valid ≥ 0.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
+      return;
+    }
+    
+    if (stokData.some(item => item.kodeBarang.toLowerCase() === kodeBarang.toLowerCase())) {
+      messagePanel.textContent = "Kode barang sudah ada.";
+      messagePanel.className = "panel error";
+      messagePanel.classList.remove("hidden");
+      return;
+    }
+    
+    let coverUrl = "";
+    if (coverFileInput.files[0]) {
+      coverUrl = URL.createObjectURL(coverFileInput.files[0]);
+    }
+    
+    const newItem = {
+      kodeLokasi: kodeLokasi,
+      kodeBarang: kodeBarang,
+      namaBarang: namaBarang,
+      jenisBarang: jenisBarang,
+      edisi: String(edisi),
+      stok: stok,
+      cover: coverUrl
+    };
+    
+    stokData.unshift(newItem);
+    if (window.dataBahanAjar) {
+      window.dataBahanAjar.unshift(newItem);
+    }
+    
+    renderTable(stokData);
+    form.reset();
+    searchInput.value = "";
+    
+    messagePanel.textContent = "Stok berhasil ditambahkan!";
+    messagePanel.className = "panel success";
+    messagePanel.classList.remove("hidden");
+    
+    setTimeout(() => {
+      messagePanel.classList.add("hidden");
+    }, 3000);
+  });
+  
+  // LIGHTBOX FUNCTIONALITY
+  const lightbox = $("#lb");
+  const lightboxImg = $("#lbImg");
+  const lightboxClose = $("#lbClose");
+  
+  // Global function untuk onclick di HTML
+  window.openLightbox = (src) => {
+    if (lightbox && lightboxImg) {
+      lightboxImg.src = src;
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+  };
+  
+  on(lightboxClose, "click", () => {
+    if (lightbox) {
+      lightbox.classList.remove("open");
+      document.body.style.overflow = "";
+      
+      if (lightboxImg.src.startsWith("blob:")) {
+        try {
+          URL.revokeObjectURL(lightboxImg.src);
+        } catch (error) {
+          /* Ignore error */
+        }
+      }
+      
+      lightboxImg.src = "";
+    }
+  });
+  
+  on(lightbox, "click", (e) => {
+    if (e.target === lightbox) {
+      lightboxClose.click();
+    }
+  });
+  
+  // Close with ESC key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
+      lightboxClose.click();
+    }
   });
 }
+
+console.log('✅ SITTA App initialized successfully');
